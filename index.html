@@ -3,97 +3,108 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>AI Visual Novel Hub</title>
+<title>ШГШ: Визуальная РП-Новелла</title>
+<script src="https://puter.com"></script>
 <style>
 :root { --bg:#0f111a; --card:#1a1d2d; --acc:#6c5ce7; --acc-h:#8172f3; --ok:#00b894; --txt:#fff; --mut:#a0a6c0; }
 * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
 body { background:var(--bg); color:var(--txt); min-height:100vh; }
 header { background:rgba(26,29,45,.95); padding:10px 16px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #2d324d; position:sticky; top:0; z-index:100; }
-.logo { font-size:1.2rem; font-weight:700; cursor:pointer; }
-.logo span { color:var(--acc); }
+.logo { font-size:1.2rem; font-weight:700; cursor:pointer; } .logo span { color:var(--acc); }
 .nav-btns { display:flex; gap:8px; }
 button { background:var(--acc); color:#fff; border:none; padding:8px 13px; border-radius:8px; cursor:pointer; font-weight:600; font-size:.88rem; }
-button:hover { background:var(--acc-h); }
-button.sec { background:#2d324d; }
-button.cont { background:var(--ok); }
-button.del { background:#d63031; padding:8px 10px; }
-.screen { display:none; padding:16px; max-width:1200px; margin:0 auto; }
-.screen.active { display:block; }
-.tabs { display:flex; gap:6px; margin-bottom:16px; border-bottom:1px solid #2d324d; padding-bottom:8px; overflow-x:auto; }
-.tab { background:none; color:var(--mut); padding:6px 12px; border-radius:6px; white-space:nowrap; }
-.tab.active { background:var(--acc); color:#fff; }
-.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:16px; }
+button:hover { background:var(--acc-h); } button.sec { background:#2d324d; } button.cont { background:var(--ok); } button.del { background:#d63031; padding:8px 10px; }
+.screen { display:none; padding:16px; max-width:1000px; margin:0 auto; } .screen.active { display:block; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:16px; }
 .card { background:var(--card); border-radius:12px; overflow:hidden; border:1px solid #2d324d; display:flex; flex-direction:column; }
-.card-img { width:100%; height:140px; object-fit:cover; background:#25293d; }
-.card-body { padding:12px; flex:1; display:flex; flex-direction:column; }
-.card-genre { font-size:.7rem; text-transform:uppercase; color:var(--acc); font-weight:700; margin-bottom:4px; }
-.card-title { font-size:1.05rem; margin-bottom:6px; }
-.card-desc { font-size:.82rem; color:var(--mut); margin-bottom:10px; flex:1; }
-.card-actions { display:flex; gap:6px; margin-top:auto; }
-.card-actions button.play { flex:1; }
-.form-box { background:var(--card); padding:18px; border-radius:12px; max-width:600px; margin:0 auto; border:1px solid #2d324d; }
-.fg { margin-bottom:12px; }
-label { display:block; margin-bottom:5px; color:var(--mut); font-size:.85rem; }
+.card-img { width:100%; height:170px; object-fit:cover; background:#25293d; }
+.card-body { padding:14px; flex:1; display:flex; flex-direction:column; }
+.card-genre { font-size:.72rem; text-transform:uppercase; color:var(--acc); font-weight:700; margin-bottom:4px; }
+.card-title { font-size:1.15rem; margin-bottom:6px; } .card-desc { font-size:.85rem; color:var(--mut); margin-bottom:12px; flex:1; line-height:1.4; }
+.card-actions { display:flex; gap:6px; margin-top:auto; flex-wrap:wrap; } .card-actions button.play { flex:1; min-width:120px; }
+  .form-box { background:var(--card); padding:18px; border-radius:12px; max-width:600px; margin:0 auto; border:1px solid #2d324d; }
+.fg { margin-bottom:12px; } label { display:block; margin-bottom:5px; color:var(--mut); font-size:.85rem; }
 input,select,textarea { width:100%; padding:9px; border-radius:8px; border:1px solid #2d324d; background:var(--bg); color:#fff; font-size:.9rem; }
-textarea { resize:vertical; min-height:70px; }
+textarea { resize:vertical; min-height:75px; }
+.modal { position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,.85); z-index:300; display:none; align-items:center; justify-content:center; padding:16px; }
+.modal.open { display:flex; }
+.modal-box { background:var(--card); padding:20px; border-radius:12px; max-width:520px; width:100%; max-height:85vh; overflow-y:auto; border:1px solid var(--acc); }
+.photo-row { display:flex; gap:8px; align-items:center; margin-bottom:8px; } .photo-row span { width:135px; font-size:.82rem; color:var(--txt); } .photo-row input[type="file"] { font-size:.75rem; padding:5px; }
 #game-screen { position:fixed; top:0; left:0; width:100vw; height:100vh; max-width:none; padding:0; z-index:200; background:#000; overflow:hidden; }
 #vn-bg { position:fixed; top:0; left:0; width:100%; height:100%; object-fit:cover; opacity:.92; z-index:201; }
-#vn-sprite { position:fixed; bottom:25vh; left:50%; transform:translateX(-50%); max-height:62vh; max-width:85vw; border-radius:12px; box-shadow:0 8px 25px rgba(0,0,0,.85); border:2px solid rgba(255,255,255,.2); z-index:205; }
-.vn-top { position:fixed; top:8px; left:10px; right:10px; display:flex; justify-content:space-between; align-items:center; z-index:220; pointer-events:none; }
-.vn-top>* { pointer-events:auto; }
+#vn-sprite { position:fixed; bottom:25vh; left:50%; transform:translateX(-50%); max-height:62vh; max-width:85vw; border-radius:12px; box-shadow:0 8px 25px rgba(0,0,0,.85); border:2px solid rgba(255,255,255,.25); z-index:205; object-fit:cover; }
+.vn-top { position:fixed; top:8px; left:10px; right:10px; display:flex; justify-content:space-between; align-items:center; z-index:220; pointer-events:none; } .vn-top>* { pointer-events:auto; }
 .save-badge { background:rgba(0,184,148,.9); color:#fff; font-size:.72rem; padding:4px 8px; border-radius:6px; opacity:0; transition:.3s; }
 .vn-ui { position:fixed; bottom:8px; left:50%; transform:translateX(-50%); width:96%; max-width:1100px; background:rgba(15,17,26,.88); border:1px solid rgba(108,92,231,.5); border-radius:12px; padding:8px 12px; z-index:215; backdrop-filter:blur(8px); }
 .speaker { display:inline-block; background:var(--acc); padding:2px 8px; border-radius:5px; font-weight:700; margin-bottom:4px; font-size:.8rem; }
 .dialogue { font-size:.9rem; line-height:1.32; margin-bottom:6px; }
 .choices { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:5px; }
-.c-btn { background:rgba(45,50,77,.9); text-align:left; padding:5px 9px; border:1px solid #48507a; font-weight:400; font-size:.78rem; border-radius:6px; }
-.c-btn:hover { background:var(--acc); }
-.custom-act { display:flex; gap:6px; align-items:center; }
-.custom-act input { padding:5px 9px; font-size:.82rem; height:32px; border-radius:6px; flex:1; }
-.custom-act button { padding:0 12px; height:32px; font-size:.82rem; white-space:nowrap; }
-.loader { position:fixed; top:38%; left:50%; transform:translate(-50%,-50%); background:rgba(0,0,0,.85); padding:10px 20px; border-radius:10px; font-size:.88rem; z-index:250; display:none; border:1px solid var(--acc); text-align:center; }
+.c-btn { background:rgba(45,50,77,.9); text-align:left; padding:5px 9px; border:1px solid #48507a; font-weight:400; font-size:.78rem; border-radius:6px; } .c-btn:hover { background:var(--acc); }
+.custom-act { display:flex; gap:6px; align-items:center; } .custom-act input { padding:5px 9px; font-size:.82rem; height:32px; border-radius:6px; flex:1; } .custom-act button { padding:0 12px; height:32px; font-size:.82rem; white-space:nowrap; }
+.loader { position:fixed; top:38%; left:50%; transform:translate(-50%,-50%); background:rgba(0,0,0,.88); padding:10px 20px; border-radius:10px; font-size:.88rem; z-index:250; display:none; border:1px solid var(--acc); text-align:center; }
 @media(orientation:landscape){
   #vn-sprite { bottom:24vh; max-height:68vh; max-width:45vw; }
   .vn-ui { bottom:6px; height:28vh; min-height:100px; max-height:140px; display:flex; gap:12px; padding:8px 12px; }
-  .vn-left { flex:1.3; overflow-y:auto; padding-right:6px; border-right:1px solid rgba(255,255,255,.15); }
-  .dialogue { font-size:.85rem; margin-bottom:0; }
+  .vn-left { flex:1.3; overflow-y:auto; padding-right:6px; border-right:1px solid rgba(255,255,255,.15); } .dialogue { font-size:.85rem; margin-bottom:0; }
   .vn-right { flex:1; display:flex; flex-direction:column; justify-content:space-between; overflow-y:auto; }
-  .c-btn { padding:3px 7px; font-size:.74rem; width:100%; }
-  .custom-act input,.custom-act button { height:28px; font-size:.78rem; }
+  .c-btn { padding:3px 7px; font-size:.74rem; width:100%; } .custom-act input,.custom-act button { height:28px; font-size:.78rem; }
 }
 </style>
 </head>
 <body>
 <header>
-  <div class="logo" onclick="showScreen('catalog')">AI <span>Novel</span></div>
+  <div class="logo" onclick="showScreen('catalog')">ШГШ <span>RP Studio</span></div>
   <div class="nav-btns">
     <button class="sec" onclick="document.getElementById('imp').click()">📥 Загрузить</button>
     <input type="file" id="imp" accept=".json" style="display:none" onchange="importNovel(event)">
-    <button onclick="showScreen('create')">+ Создать</button>
+    <button onclick="showScreen('create')">+ Своя ветка</button>
   </div>
 </header>
+
 <div id="catalog" class="screen active">
-  <div class="tabs">
-    <button class="tab active" onclick="filterNovels('all',this)">Все</button>
-    <button class="tab" onclick="filterNovels('Аниме',this)">Аниме</button>
-    <button class="tab" onclick="filterNovels('Фантастика',this)">Фантастика</button>
-    <button class="tab" onclick="filterNovels('Фэнтези',this)">Фэнтези</button>
-    <button class="tab" onclick="filterNovels('Мистика',this)">Мистика</button>
-  </div>
   <div id="grid" class="grid"></div>
 </div>
+
 <div id="create" class="screen">
   <div class="form-box">
-    <h3 style="margin-bottom:12px">Создать РП-новеллу</h3>
-    <div class="fg"><label>Название</label><input type="text" id="c-title" placeholder="Академия Теней"></div>
-    <div class="fg"><label>Жанр</label><select id="c-genre"><option value="Аниме">Аниме</option><option value="Фантастика">Фантастика</option><option value="Фэнтези">Фэнтези</option><option value="Мистика">Мистика</option></select></div>
-    <div class="fg"><label>Стиль графики</label><select id="c-style"><option value="anime visual novel style, high quality">Аниме новелла</option><option value="dark fantasy digital art">Темное фэнтези</option><option value="cyberpunk neon digital art">Киберпанк</option><option value="pixel art 16-bit visual novel">Пиксель-арт</option></select></div>
-    <div class="fg"><label>Внешность спутника / персонажа</label><input type="text" id="c-char" placeholder="девушка-эльф с серебряными волосами"></div>
-    <div class="fg"><label>Краткое описание</label><input type="text" id="c-desc" placeholder="О чем история"></div>
-    <div class="fg"><label>Стартовая завязка сюжета</label><textarea id="c-prompt" placeholder="Место действия и первая сцена..."></textarea></div>
+    <h3 style="margin-bottom:12px">Создать свою сюжетную ветку</h3>
+    <div class="fg"><label>Название</label><input type="text" id="c-title" placeholder="Например: ШГШ — Разборки с Бойко"></div>
+    <div class="fg"><label>Стиль графики</label><select id="c-style"><option value="anime visual novel style, modern russian high school, detailed">Аниме (ШГШ стиль)</option><option value="realistic cinematic digital art, dramatic lighting">Полуреализм</option></select></div>
+    <div class="fg"><label>Имя твоего персонажа (ОС)</label><input type="text" id="c-oc-name" placeholder="Например: Алиса"></div>
+    <div class="fg"><label>Внешность и характер ОС</label><input type="text" id="c-oc-look" placeholder="Например: брюнетка в черном худи, дерзкая, не лезет за словом в карман"></div>
+    <div class="fg"><label>Биография и предыстория ОС</label><textarea id="c-oc-bio" placeholder="Откуда перевелась, кто родители, с кем из класса дружит или конфликтует..."></textarea></div>
+    <div class="fg"><label>Описание карточки</label><input type="text" id="c-desc" placeholder="Кратко о сюжете"></div>
+    <div class="fg"><label>Стартовая сцена и детали</label><textarea id="c-prompt" placeholder="С чего начинается сюжет..."></textarea></div>
     <div style="display:flex;gap:8px"><button onclick="createNovel()">✨ Создать</button><button class="sec" onclick="showScreen('catalog')">Отмена</button></div>
   </div>
 </div>
+<div id="oc-modal" class="modal">
+  <div class="modal-box">
+    <h3 style="margin-bottom:8px">👤 Анкета и биография твоей ОС</h3>
+    <p style="font-size:.8rem;color:var(--mut);margin-bottom:10px">Заполни поля — персонажи ШГШ будут знать твою историю и учитывать её в диалогах:</p>
+    <div class="fg"><label>Имя / Прозвище</label><input type="text" id="oc-name" placeholder="Например: Кира"></div>
+    <div class="fg"><label>Внешность</label><input type="text" id="oc-look" placeholder="Например: длинные темные волосы, карие глаза, оверсайз куртка"></div>
+    <div class="fg"><label>Характер</label><input type="text" id="oc-trait" placeholder="Например: саркастичная, смелая, стоит за друзей горой"></div>
+    <div class="fg"><label>Биография (семья, прошлое, отношения с героями 7–9 сезона)</label><textarea id="oc-bio" style="min-height:115px" placeholder="Например: Перевелась в 10 класс из другого района. Знакома с Вачиком по старым делам брата, в классе дружит с Юлей и Камраном, конфликтует с..."></textarea></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="sec" onclick="closeOcModal()">Отмена</button>
+      <button onclick="saveOcAndPlay()">Сохранить и играть ▶</button>
+    </div>
+  </div>
+</div>
+
+<div id="photos-modal" class="modal">
+  <div class="modal-box">
+    <h3 style="margin-bottom:6px">🖼️ Свои фотки персонажей</h3>
+    <p style="font-size:.8rem;color:var(--mut);margin-bottom:12px">Загрузи фото с телефона для нужных героев — сайт будет ставить их при репликах (где пусто — рисует ИИ):</p>
+    <div id="photos-list"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+      <button class="sec" onclick="clearCustomPhotos()">Сбросить все</button>
+      <button onclick="closePhotosModal()">Готово ✓</button>
+    </div>
+  </div>
+</div>
+
 <div id="game-screen" class="screen">
   <div class="vn-top">
     <button class="sec" style="padding:5px 10px;font-size:.78rem" onclick="showScreen('catalog')">← В меню</button>
@@ -106,38 +117,186 @@ textarea { resize:vertical; min-height:70px; }
     <div class="vn-left"><div id="speaker" class="speaker">Рассказчик</div><div id="dialogue" class="dialogue">Загрузка...</div></div>
     <div class="vn-right"><div id="choices" class="choices"></div><div class="custom-act"><input type="text" id="c-act" placeholder="Свой РП-пост или действие..." onkeypress="if(event.key==='Enter')sendCustom()"><button onclick="sendCustom()">➔</button></div></div>
   </div>
-  </div>
-  <script>
-const defaults = [
-  { id:'p1', title:'Неоновый Дождь 2099', genre:'Фантастика', style:'cyberpunk neon anime style', charDesc:'cyberpunk girl hacker with short blue hair, glowing visor', desc:'Вы — детектив в Нижнем Городе. Хакерша предлагает сделку.', prompt:'Дождливая ночь в киберпанк-городе. В лапшичную заходит девушка-хакер с синими волосами и кладет на стол чип.', cover:'https://pollinations.ai' },
-  { id:'p2', title:'Академия Драконов', genre:'Фэнтези', style:'anime visual novel fantasy magic school', charDesc:'anime red-haired noble girl in magic academy uniform', desc:'Первый день в закрытой магической академии аристократии.', prompt:'Зал магической академии. К герою подходит рыжеволосая студентка элитного факультета.', cover:'https://pollinations.ai' },
-  { id:'p3', title:'Поезд до Кисараги', genre:'Мистика', style:'anime visual novel eerie night train station', charDesc:'mysterious pale anime girl in dark school uniform with lantern', desc:'Вы вышли из ночной электрички на станции, которой нет на карте.', prompt:'Пустая туманная платформа ночью. Под фонарем стоит бледная девушка в темной форме.', cover:'https://pollinations.ai' }
-];
-let novels = JSON.parse(localStorage.getItem('vn_novels')) || defaults;
-let saves = JSON.parse(localStorage.getItem('vn_saves')) || {};
-let curFilter = 'all', activeNovel = null, hist = [];
+</div>
+<script>
+const charVisuals = {
+  'вачик': 'handsome young caucasian man in his 20s, short dark hair, neat beard, black leather jacket over dark hoodie, confident serious expression',
+  'бойко': 'wealthy intimidating middle-aged man in his 40s, short graying hair, stubble, expensive dark coat and suit, cold authoritative gaze',
+  'николай андреевич': 'strict russian police officer and district policeman in his 40s, police uniform or dark jacket, short hair, stern authoritative gaze',
+  'тимур вадимович': 'handsome young male homeroom teacher around 30 years old, father of Yulia Salamandra, neat haircut, light stubble, smart casual shirt and blazer',
+  'алексей евгеньевич': 'male school principal in his late 30s or 40s, neat formal dark suit and tie, short hair, serious authoritative expression',
+  'анатолий кувалдович': 'middle-aged male computer science teacher in his 40s, slightly messy hair, casual shirt and vest, tired geeky skeptical expression',
+  'оливия алексеевна': 'attractive young female chemistry teacher in her late 20s, long well-groomed hair, stylish blouse under white lab coat, expressive eyes',
+  'софья андреевна': 'strict elderly female math teacher in her 60s, graying hair in a neat bun, glasses, classic formal cardigan, stern principled grandmotherly gaze',
+  'бульдог': 'strict intimidating middle-aged female biology teacher in formal blazer and glasses, fierce angry scowl, short hair',
+  'милкис': 'teenage high school girl, daughter of policeman Nikolai Andreevich, stylish trendy outfit, expressive eyes, long hair',
+  'саламандра': 'teenage high school girl, daughter of Timur Vadimovich, bold bright style, expressive eyes, stylish streetwear',
+  'саша': 'chubby teenage high school boy, round face, curious questioning expression, casual sweater or hoodie',
+  'дима': 'teenage high school boy, messy dark hair, casual oversized hoodie, expressive emotional face',
+  'дерзкий': 'teenage high school boy, cheeky smirk, sporty casual jacket, short hair, rebellious vibe',
+  'ксюша': 'teenage high school girl, blonde or light brown hair, stylish casual top, emotional jealous look',
+  'наташа': 'teenage high school girl, gentle pretty face, long hair, neat casual outfit',
+  'камран': 'teenage high school boy, dark hair, athletic build, casual streetwear',
+  'алёна': 'teenage high school girl, modern casual outfit, expressive eyes, neat hairstyle',
+  'герман': 'teenage high school boy, stylish casual clothes, confident look',
+  'орех': 'teenage high school boy, casual streetwear, lively expression',
+  'даня': 'teenage high school boy, casual hoodie, friendly expression',
+  'рома': 'teenage high school boy, casual jacket, calm look'
+};
 
-function saveAll() { localStorage.setItem('vn_novels', JSON.stringify(novels)); localStorage.setItem('vn_saves', JSON.stringify(saves)); }
+const photoSlots = [
+  { key:'вачик', label:'Вачик' },
+  { key:'бойко', label:'Владимир Бойко' },
+  { key:'николай андреевич', label:'Николай Андреевич (отец Милки)' },
+  { key:'тимур вадимович', label:'Тимур Вадимович (отец Юли)' },
+  { key:'алексей евгеньевич', label:'Алексей Евгеньевич' },
+  { key:'анатолий кувалдович', label:'Анатолий Кувалдович' },
+  { key:'оливия алексеевна', label:'Оливия Алексеевна' },
+  { key:'софья андреевна', label:'Софья Андреевна' },
+  { key:'бульдог', label:'Бульдог (биологичка)' },
+  { key:'милкис', label:'Мила (Милкис)' },
+  { key:'саламандра', label:'Юля (Саламандра)' },
+  { key:'саша', label:'Саша (полненький)' },
+  { key:'дима', label:'Дима' },
+  { key:'дерзкий', label:'Дерзкий' },
+  { key:'ксюша', label:'Ксюша' },
+  { key:'наташа', label:'Наташа' },
+  { key:'камран', label:'Камран' },
+  { key:'алёна', label:'Алёна' },
+  { key:'герман', label:'Герман' },
+  { key:'орех', label:'Орех' },
+  { key:'даня', label:'Даня' },
+  { key:'рома', label:'Рома' }
+];
+  const defaults = [{
+  id:'p_shgsh_main',
+  title:'ШГШ: 7–9 Сезоны (В классе)',
+  genre:'ШГШ • 7–9 Сезоны',
+  style:'anime visual novel style, modern russian high school classroom, desks, daylight, high quality',
+  charDesc:'teenage high school character, modern casual clothes',
+  ocDesc:'',
+  desc:'События начинаются прямо в классе на перемене: Дерзкий болтает с Димой, Даней и Ксюшей, остальные готовятся к уроку, сидят в телефонах или треплются. Вся база учителей, Бойко, Вачик и твоя ОС.',
+  prompt:`КАНОН И ПЕРСОНАЖИ ШГШ (7–9 СЕЗОНЫ):
+Действие происходит в 7–9 сезонах сериала «Школа глазами школьника». Атмосфера старшей школы, уроков, перемен в классе, разборок с учителями, криминальных дел с авторитетами и полицейскими, семейных связей и подростковых отношений.
+ВЗРОСЛЫЕ, УЧИТЕЛЯ И РОДСТВЕННЫЕ СВЯЗИ (СТРОГО ПО КАНОНУ):
+1. Владимир Бойко: главный антагонист 8–9 сезонов, влиятельный и жестокий авторитет со связями и деньгами, отец Миши и Леры.
+2. Вачик: правая рука Бойко, со связями в полиции. В 8 сезоне выполнял жесткие приказы Бойко, позже стал лояльнее к ребятам, но остается опасным и хитрым.
+3. Тимур Вадимович: классный руководитель ребят И одновременно родной отец Юли (Саламандры)! Старается быть современным и разруливать косяки класса, но особенно переживает за дочь Юлю.
+4. Николай Андреевич: родной отец Милы (Милкис), полицейский и участковый! Строгий человек при погонах, держит порядок, жестко реагирует, если кто-то втягивает его дочь Милу в криминал или проблемы.
+5. Алексей Евгеньевич: директор школы, строгий руководитель, вызывает родителей и грозит отчислением.
+6. Бульдог: учительница биологии (биологичка), гроза всей школы, крайне строгая и придирчивая.
+7. Оливия Алексеевна: молодая и красивая учительница химии.
+8. Софья Андреевна: родная бабушка Камрана и строгая учительница математики, алгебры и геометрии.
+9. Анатолий Кувалдович: учитель информатики (информатик).
+
+УЧЕНИКИ КЛАССА:
+- Юля (Саламандра) — дочь классного руководителя Тимура Вадимовича.
+- Мила (Милкис) — дочь полицейского/участкового Николая Андреевича.
+- Саша — полненький парень, главная фишка которого: постоянно задаёт множество уточняющих и наивных вопросов по любому поводу.
+- Дима, Дерзкий, Ксюша, Наташа, Камран (внук Софьи Андреевны), Алёна, Герман, Орех, Даня, Рома.
+
+СТАРТОВАЯ СЦЕНА (СТРОГО В КЛАССЕ):
+Перемена в школьном кабинете перед началом урока. За партами в центре класса Дерзкий активно и с усмешкой болтает с Димой, Даней и Ксюшей, обсуждая последние движи и предстоящий урок. Остальные одноклассники разбились по кабинету и занимаются своими делами: кто-то листает тетрадки и готовится к уроку, кто-то уткнулся в телефон, Юля (Саламандра) и Мила (Милкис) переговариваются у окна, Алёна, Камран, Герман, Орех, Наташа и Рома сидят на своих местах, а полненький Саша уже начинает засыпать соседей по парте кучей своих вопросов. Персонаж игрока (ОС) находится здесь же в классе за своей партой.`,
+  cover:'https://pollinations.ai'
+}];
+  let novels = JSON.parse(localStorage.getItem('vn_shgsh_novels_v11')) || defaults;
+let saves = JSON.parse(localStorage.getItem('vn_shgsh_saves_v11')) || {};
+let customPhotos = JSON.parse(localStorage.getItem('vn_shgsh_photos')) || {};
+let photoAiDescriptions = JSON.parse(localStorage.getItem('vn_shgsh_photo_desc')) || {};
+let genFromPhoto = JSON.parse(localStorage.getItem('vn_shgsh_gen_mode')) || false;
+let activeNovel = null, hist = [], editingOcId = null;
+
+function saveAll() { localStorage.setItem('vn_shgsh_novels_v11', JSON.stringify(novels)); localStorage.setItem('vn_shgsh_saves_v11', JSON.stringify(saves)); }
 function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); if (id === 'catalog') render(); }
-function filterNovels(g, b) { curFilter = g; document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); b.classList.add('active'); render(); }
-function render() {
+
+function openOcModal(id) {
+  editingOcId = id;
+  const n = novels.find(x => x.id === id), oc = n.ocData || {};
+  document.getElementById('oc-name').value = oc.name || '';
+  document.getElementById('oc-look').value = oc.look || '';
+  document.getElementById('oc-trait').value = oc.trait || '';
+  document.getElementById('oc-bio').value = oc.bio || n.ocDesc || '';
+  document.getElementById('oc-modal').classList.add('open');
+}
+function closeOcModal() { document.getElementById('oc-modal').classList.remove('open'); editingOcId = null; }
+function saveOcAndPlay() {
+  if (!editingOcId) return;
+  const n = novels.find(x => x.id === editingOcId);
+  const name = document.getElementById('oc-name').value.trim(), look = document.getElementById('oc-look').value.trim();
+  const trait = document.getElementById('oc-trait').value.trim(), bio = document.getElementById('oc-bio').value.trim();
+  n.ocData = { name, look, trait, bio };
+  n.ocDesc = [name && `Имя: ${name}`, look && `Внешность: ${look}`, trait && `Характер: ${trait}`, bio && `Биография: ${bio}`].filter(Boolean).join('. ');
+  saveAll(); const idToPlay = editingOcId; closeOcModal(); render(); startGame(idToPlay);
+}
+
+function openPhotosModal() {
+  const list = document.getElementById('photos-list');
+  list.innerHTML = `<div style="margin-bottom:12px;padding:8px;background:rgba(108,92,231,.15);border-radius:8px;font-size:.82rem;"><label style="display:flex;align-items:center;gap:8px;color:#fff;cursor:pointer;margin:0;"><input type="checkbox" style="width:auto;" ${genFromPhoto?'checked':''} onchange="toggleGenMode(this.checked)"><span>ИИ изучает фото и рисует с ним сцены (если выкл — в игре показывается само твоё фото)</span></label></div>`;
+  photoSlots.forEach(slot => {
+    const has = Boolean(customPhotos[slot.key]), analyzed = Boolean(photoAiDescriptions[slot.key]);
+    const row = document.createElement('div'); row.className = 'photo-row';
+    row.innerHTML = `<span>${slot.label} ${has?(analyzed?'👁️✅':'✅'):''}</span><input type="file" accept="image/*" onchange="uploadCharPhoto('${slot.key}', event)">`;
+    list.appendChild(row);
+  });
+  document.getElementById('photos-modal').classList.add('open');
+}
+function toggleGenMode(val) { genFromPhoto = val; localStorage.setItem('vn_shgsh_gen_mode', JSON.stringify(genFromPhoto)); }
+function closePhotosModal() { document.getElementById('photos-modal').classList.remove('open'); }
+
+async function analyzePhotoWithAI(key, dataUrl) {
+  try {
+    if (window.puter && puter.ai) {
+      const resp = await puter.ai.chat("Describe this person's appearance in English in 15-20 words for an image generator (gender, age, hair, features, clothing). Just description.", dataUrl);
+      const desc = typeof resp === 'string' ? resp : (resp.message?.content || String(resp));
+      if (desc && desc.length > 5) { photoAiDescriptions[key] = desc.trim(); localStorage.setItem('vn_shgsh_photo_desc', JSON.stringify(photoAiDescriptions)); }
+    }
+  } catch (e) {}
+}
+
+function uploadCharPhoto(key, e) {
+  const f = e.target.files; if (!f) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = async () => {
+      const canvas = document.createElement('canvas'), maxH = 420, scale = maxH / img.height;
+      canvas.width = img.width * scale; canvas.height = maxH;
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+      customPhotos[key] = dataUrl; localStorage.setItem('vn_shgsh_photos', JSON.stringify(customPhotos));
+      openPhotosModal(); await analyzePhotoWithAI(key, dataUrl);
+      if (document.getElementById('photos-modal').classList.contains('open')) openPhotosModal();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(f);
+}
+function clearCustomPhotos() {
+  if (confirm('Удалить все загруженные фотки?')) {
+    customPhotos = {}; photoAiDescriptions = {};
+    localStorage.setItem('vn_shgsh_photos', '{}'); localStorage.setItem('vn_shgsh_photo_desc', '{}'); openPhotosModal();
+  }
+}
+  function render() {
   const grid = document.getElementById('grid'); grid.innerHTML = '';
-  (curFilter === 'all' ? novels : novels.filter(n => n.genre === curFilter)).forEach(n => {
-    const hs = Boolean(saves[n.id]); const c = document.createElement('div'); c.className = 'card';
-    c.innerHTML = `<img class="card-img" src="${n.cover}"><div class="card-body"><div class="card-genre">${n.genre}${hs?' • В процессе':''}</div><h3 class="card-title">${n.title}</h3><p class="card-desc">${n.desc}</p><div class="card-actions">${hs?`<button class="play cont" onclick="startGame('${n.id}')">▶ Продолжить</button><button class="sec" onclick="resetProg('${n.id}')">🔄</button>`:`<button class="play" onclick="startGame('${n.id}')">▶ Играть</button>`}<button class="sec" onclick="exportNovel('${n.id}')">📤</button>${!n.id.startsWith('p')?`<button class="del" onclick="delNovel('${n.id}')">✖</button>`:''}</div></div>`;
+  novels.forEach(n => {
+    const hs = Boolean(saves[n.id]), c = document.createElement('div'); c.className = 'card';
+    c.innerHTML = `<img class="card-img" src="${n.cover}"><div class="card-body"><div class="card-genre">${n.genre}${hs?' • В процессе':''}</div><h3 class="card-title">${n.title}</h3><p class="card-desc">${n.desc}</p><div class="card-actions">${hs?`<button class="play cont" onclick="startGame('${n.id}')">▶ Продолжить</button><button class="sec" onclick="resetProg('${n.id}')">🔄</button>`:`<button class="play" onclick="startGame('${n.id}')">▶ Играть</button>`}<button class="sec" onclick="openOcModal('${n.id}')">👤 ОС</button><button class="sec" onclick="openPhotosModal()">🖼️ Фотки</button><button class="sec" onclick="exportNovel('${n.id}')">📤</button>${!n.id.startsWith('p_')?`<button class="del" onclick="delNovel('${n.id}')">✖</button>`:''}</div></div>`;
     grid.appendChild(c);
   });
 }
 function resetProg(id) { if (confirm('Сбросить прогресс?')) { delete saves[id]; saveAll(); render(); } }
-function delNovel(id) { if (confirm('Удалить новеллу?')) { novels = novels.filter(n => n.id !== id); delete saves[id]; saveAll(); render(); } }
+function delNovel(id) { if (confirm('Удалить ветку?')) { novels = novels.filter(n => n.id !== id); delete saves[id]; saveAll(); render(); } }
 function createNovel() {
   const title = document.getElementById('c-title').value.trim(), prompt = document.getElementById('c-prompt').value.trim();
-  if (!title || !prompt) return alert('Заполните название и завязку!');
-  const genre = document.getElementById('c-genre').value, style = document.getElementById('c-style').value;
-  const charDesc = document.getElementById('c-char').value.trim() || 'anime character';
-  const desc = document.getElementById('c-desc').value.trim() || prompt.slice(0, 80);
-  const cp = encodeURIComponent(`${title},${genre},${style},cover`);
-  novels.unshift({ id:'c'+Date.now(), title, genre, style, charDesc, desc, prompt, cover:`https://pollinations.ai{cp}?width=600&height=400&nologo=true&seed=${Math.floor(Math.random()*999)}` });
+  if (!title || !prompt) return alert('Заполните название и стартовую сцену!');
+  const style = document.getElementById('c-style').value;
+  const name = document.getElementById('c-oc-name').value.trim(), look = document.getElementById('c-oc-look').value.trim(), bio = document.getElementById('c-oc-bio').value.trim();
+  const ocData = { name, look, trait:'', bio };
+  const ocDesc = [name && `Имя: ${name}`, look && `Внешность и характер: ${look}`, bio && `Биография: ${bio}`].filter(Boolean).join('. ');
+  const desc = document.getElementById('c-desc').value.trim() || prompt.slice(0, 90);
+  const cp = encodeURIComponent(`${title}, high school drama, ${style}, cover`);
+  novels.unshift({ id:'c'+Date.now(), title, genre:'ШГШ • Своя ветка', style, charDesc:'modern teenager anime style', ocData, ocDesc, desc, prompt, cover:`https://pollinations.ai{cp}?width=600&height=400&nologo=true&seed=${Math.floor(Math.random()*999)}` });
   saveAll(); showScreen('catalog');
 }
 function exportNovel(id) {
@@ -146,7 +305,7 @@ function exportNovel(id) {
   a.download = n.title + '.json'; document.body.appendChild(a); a.click(); a.remove();
 }
 function importNovel(e) {
-  const f = e.target.files[0]; if (!f) return; const r = new FileReader();
+  const f = e.target.files; if (!f) return; const r = new FileReader();
   r.onload = ev => { try { const p = JSON.parse(ev.target.result), n = p.novel || p; if (n.title && n.prompt) { const nid = 'i'+Date.now(); n.id = nid; novels.unshift(n); if (p.saved) saves[nid] = p.saved; saveAll(); render(); alert('Загружено!'); } } catch { alert('Ошибка файла'); } };
   r.readAsText(f);
 }
@@ -159,43 +318,70 @@ function startGame(id) {
     renderChoices(s.ch || ['Продолжить']);
   } else {
     hist = []; document.getElementById('vn-bg').src = activeNovel.cover; document.getElementById('vn-sprite').style.display = 'none';
-    nextTurn('Начни новеллу. Завязка: ' + activeNovel.prompt);
+    nextTurn('Начни новеллу строго в школьном классе на перемене по стартовой сцене: Дерзкий болтает с Димой, Даней и Ксюшей, а остальные ученики занимаются своими делами.');
   }
 }
-function sendCustom() { const i = document.getElementById('c-act'), t = i.value.trim(); if (!t) return; i.value = ''; nextTurn('Пост игрока: ' + t); }
-function renderChoices(arr) { const b = document.getElementById('choices'); b.innerHTML = ''; arr.forEach(t => { const btn = document.createElement('button'); btn.className = 'c-btn'; btn.innerText = t; btn.onclick = () => nextTurn('Выбор: ' + t); b.appendChild(btn); }); }
-
-async function fetchAIWithRetry(sys, ctx, retries = 3) {
-  const models = ['openai', 'mistral', 'llama'];
-  for (let i = 0; i < retries; i++) {
-    try {
-      const res = await fetch('https://pollinations.ai', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          messages: [{ role:'system', content:sys }, { role:'user', content:ctx }],
-          model: models[i % models.length],
-          seed: Math.floor(Math.random() * 100000)
-        })
-      });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const raw = await res.text();
-      const match = raw.match(/\{[\s\S]*\}/);
-      if (match) return JSON.parse(match[0]);
-      return { speaker: 'Рассказчик', text: raw.trim(), bg_prompt: '', char_emotion: 'none', choices: ['Продолжить', 'Осмотреться вокруг'] };
-    } catch (err) {
-      if (i === retries - 1) throw err;
-      await new Promise(r => setTimeout(r, 2000));
-    }
-  }
+function sendCustom() { const i = document.getElementById('c-act'), t = i.value.trim(); if (!t) return; i.value = ''; nextTurn('Пост/действие ОС игрока: ' + t); }
+function renderChoices(arr) { const b = document.getElementById('choices'); b.innerHTML = ''; arr.forEach(t => { const btn = document.createElement('button'); btn.className = 'c-btn'; btn.innerText = t; btn.onclick = () => nextTurn('Выбор ОС игрока: ' + t); b.appendChild(btn); }); }
+  function matchSlotKey(speakerName) {
+  const low = (speakerName || '').toLowerCase();
+  for (const slot of photoSlots) { if (low.includes(slot.key)) return slot.key; }
+  if (low.includes('владимир')) return 'бойко';
+  if (low.includes('участков') || low.includes('полицейск') || low.includes('отец мил')) return 'николай андреевич';
+  if (low.includes('отец юл') || low.includes('отец саламандр') || low.includes('тимур')) return 'тимур вадимович';
+  if (low.includes('мил')) return 'милкис';
+  if (low.includes('юл')) return 'саламандра';
+  if (low.includes('директор')) return 'алексей евгеньевич';
+  if (low.includes('информатик')) return 'анатолий кувалдович';
+  if (low.includes('химичк')) return 'оливия алексеевна';
+  if (low.includes('математичк')) return 'софья андреевна';
+  if (low.includes('биологичк')) return 'бульдог';
+  return null;
 }
 
-async function nextTurn(act) {
+function getCharacterSprite(speakerName, aiCharDesc, emotion) {
+  const slotKey = matchSlotKey(speakerName);
+  if (slotKey && customPhotos[slotKey] && !genFromPhoto) return customPhotos[slotKey];
+  let appearance = (slotKey && photoAiDescriptions[slotKey]) ? photoAiDescriptions[slotKey] : (slotKey ? charVisuals[slotKey] : null);
+  if (!appearance) appearance = (aiCharDesc && aiCharDesc.length > 5 && aiCharDesc.toLowerCase() !== 'none') ? aiCharDesc : activeNovel.charDesc;
+  return `https://pollinations.ai{encodeURIComponent('portrait of '+appearance+', '+emotion+', '+activeNovel.style)}?width=512&height=768&nologo=true&seed=${Math.floor(Math.random()*9999)}`;
+}
+
+async function generateText(promptText) {
+  if (window.puter && puter.ai) {
+    const resp = await puter.ai.chat(promptText);
+    const raw = typeof resp === 'string' ? resp : (resp.message?.content || String(resp));
+    const match = raw.match(/\{[\s\S]*\}/);
+    if (match) return JSON.parse(match);
+    return { speaker: 'Рассказчик', text: raw.trim(), bg_prompt: '', char_appearance: '', char_emotion: 'none', choices: ['Продолжить', 'Вмешаться'] };
+  }
+  throw new Error('Puter не загрузился');
+  }
+  async function nextTurn(act) {
   const ld = document.getElementById('loader'); ld.style.display = 'block'; document.getElementById('choices').innerHTML = '';
   hist.push(act);
-  const sys = `Ты сценарист визуальной новеллы на русском. Жанр:${activeNovel.genre}. Спутник:${activeNovel.charDesc}. Отвечай СТРОГО JSON:{"speaker":"Имя или Рассказчик","text":"Текст 2-4 предложения","bg_prompt":"фон на английском 5 слов без людей","char_emotion":"эмоция на английском (smiling, surprised, angry) или none","choices":["Вариант 1","Вариант 2","Вариант 3"]}`;
+  const ocInfo = activeNovel.ocDesc ? `\nАНКЕТА И БИОГРАФИЯ ПЕРСОНАЖА ИГРОКА (ОС — обязательно учитывай эти факты в сюжете и реакциях персонажей):\n${activeNovel.ocDesc}` : '\nПЕРСОНАЖ ИГРОКА (ОС): ученик/ученица старшей школы (игрок задает детали сам).';
+  const fullPrompt = `Ты мастер РП и сценарист визуальной новеллы по сериалу «Школа глазами школьника» (ШГШ, 7–9 сезоны) на русском языке. СТРОГО ЗАПРЕЩЕНО придумывать несуществующих персонажей — используй ТОЛЬКО героев из списка!
+БАЗОВЫЙ ЛОР И ПЕРСОНАЖИ:
+${activeNovel.prompt}
+${ocInfo}
+
+ИСТОРИЯ СЦЕН:
+${hist.slice(-10).join('\n')}
+
+Отыгрывай каноничные характеры и связи:
+- События развиваются начиная со школьного класса на перемене (Дерзкий болтает с Димой, Даней и Ксюшей, остальные готовятся к уроку, сидят в телефонах или общаются; затем может прозвенеть звонок и зайти учитель, или развиваться школьный движ),
+- Тимур Вадимович (классный руководитель и родной отец Юли Саламандры),
+- Николай Андреевич (полицейский и участковый, родной отец Милы Милкис),
+- Владимир Бойко и Вачик,
+- Директор Алексей Евгеньевич, биологичка Бульдог, химичка Оливия Алексеевна, математичка и бабушка Камрана Софья Андреевна, информатик Анатолий Кувалдович,
+- Ученики: Алёна, Камран, Герман, Орех, Наташа, Ксюша, Дима, Дерзкий, Даня, Рома, Юля (Саламандра), Мила (Милкис), и полненький Саша (который постоянно задаёт кучу вопросов!).
+Реагируй на посты, характер и биографию ОС игрока.
+Отвечай СТРОГО в формате JSON без маркдауна:
+{"speaker":"Имя говорящего","text":"Текст сцены и реплики (3-5 предложений)","bg_prompt":"school classroom background in english 6 words no people","char_appearance":"english visual description of speaking character or none","char_emotion":"emotion in english (angry, smirk, serious, surprised, smiling) or none","choices":["Вариант действия 1","Вариант действия 2","Вариант действия 3"]}`;
+
   try {
-    const sc = await fetchAIWithRetry(sys, hist.slice(-8).join('\n'));
+    const sc = await generateText(fullPrompt);
     const spk = sc.speaker || 'Рассказчик', txt = sc.text || 'История продолжается...';
     hist.push(`${spk}: ${txt}`);
     document.getElementById('speaker').innerText = spk; document.getElementById('dialogue').innerText = txt;
@@ -205,8 +391,8 @@ async function nextTurn(act) {
       document.getElementById('vn-bg').src = bgUrl;
     }
     const spEl = document.getElementById('vn-sprite'); let sprUrl = null;
-    if (sc.char_emotion && sc.char_emotion.toLowerCase() !== 'none') {
-      sprUrl = `https://pollinations.ai{encodeURIComponent('portrait of '+activeNovel.charDesc+','+sc.char_emotion+','+activeNovel.style)}?width=512&height=768&nologo=true&seed=${Math.floor(Math.random()*9999)}`;
+    if (sc.char_emotion && sc.char_emotion.toLowerCase() !== 'none' && spk.toLowerCase() !== 'рассказчик') {
+      sprUrl = getCharacterSprite(spk, sc.char_appearance, sc.char_emotion);
       spEl.src = sprUrl; spEl.style.display = 'block';
     } else spEl.style.display = 'none';
     const ch = (Array.isArray(sc.choices) && sc.choices.length) ? sc.choices : ['Продолжить'];
@@ -215,7 +401,7 @@ async function nextTurn(act) {
     const ind = document.getElementById('save-ind'); ind.style.opacity = '1'; setTimeout(() => ind.style.opacity = '0', 1500);
   } catch (e) {
     hist.pop();
-    document.getElementById('dialogue').innerText = 'Сервер временно недоступен. Нажмите кнопку ниже, чтобы повторить ход.';
+    document.getElementById('dialogue').innerText = 'Сбой связи с ИИ. Нажмите кнопку ниже, чтобы повторить ход.';
     document.getElementById('choices').innerHTML = `<button class="c-btn" onclick="nextTurn('${act.replace(/'/g,'')}')">🔄 Повторить ход</button>`;
   } finally { ld.style.display = 'none'; }
 }
