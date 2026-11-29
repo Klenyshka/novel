@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>AI Visual Novel Hub</title>
+<style>
+:root { --bg:#0f111a; --card:#1a1d2d; --acc:#6c5ce7; --acc-h:#8172f3; --ok:#00b894; --txt:#fff; --mut:#a0a6c0; }
+* { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
+body { background:var(--bg); color:var(--txt); min-height:100vh; }
+header { background:rgba(26,29,45,.95); padding:10px 16px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #2d324d; position:sticky; top:0; z-index:100; }
+.logo { font-size:1.2rem; font-weight:700; cursor:pointer; }
+.logo span { color:var(--acc); }
+.nav-btns { display:flex; gap:8px; }
+button { background:var(--acc); color:#fff; border:none; padding:8px 13px; border-radius:8px; cursor:pointer; font-weight:600; font-size:.88rem; }
+button:hover { background:var(--acc-h); }
+button.sec { background:#2d324d; }
+button.cont { background:var(--ok); }
+button.del { background:#d63031; padding:8px 10px; }
+.screen { display:none; padding:16px; max-width:1200px; margin:0 auto; }
+.screen.active { display:block; }
+.tabs { display:flex; gap:6px; margin-bottom:16px; border-bottom:1px solid #2d324d; padding-bottom:8px; overflow-x:auto; }
+.tab { background:none; color:var(--mut); padding:6px 12px; border-radius:6px; white-space:nowrap; }
+.tab.active { background:var(--acc); color:#fff; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:16px; }
+.card { background:var(--card); border-radius:12px; overflow:hidden; border:1px solid #2d324d; display:flex; flex-direction:column; }
+.card-img { width:100%; height:140px; object-fit:cover; background:#25293d; }
+.card-body { padding:12px; flex:1; display:flex; flex-direction:column; }
+.card-genre { font-size:.7rem; text-transform:uppercase; color:var(--acc); font-weight:700; margin-bottom:4px; }
+.card-title { font-size:1.05rem; margin-bottom:6px; }
+.card-desc { font-size:.82rem; color:var(--mut); margin-bottom:10px; flex:1; }
+.card-actions { display:flex; gap:6px; margin-top:auto; }
+.card-actions button.play { flex:1; }
+.form-box { background:var(--card); padding:18px; border-radius:12px; max-width:600px; margin:0 auto; border:1px solid #2d324d; }
+.fg { margin-bottom:12px; }
+label { display:block; margin-bottom:5px; color:var(--mut); font-size:.85rem; }
+input,select,textarea { width:100%; padding:9px; border-radius:8px; border:1px solid #2d324d; background:var(--bg); color:#fff; font-size:.9rem; }
+textarea { resize:vertical; min-height:70px; }
+#game-screen { position:fixed; top:0; left:0; width:100vw; height:100vh; max-width:none; padding:0; z-index:200; background:#000; overflow:hidden; }
+#vn-bg { position:fixed; top:0; left:0; width:100%; height:100%; object-fit:cover; opacity:.92; z-index:201; }
+#vn-sprite { position:fixed; bottom:25vh; left:50%; transform:translateX(-50%); max-height:62vh; max-width:85vw; border-radius:12px; box-shadow:0 8px 25px rgba(0,0,0,.85); border:2px solid rgba(255,255,255,.2); z-index:205; }
+.vn-top { position:fixed; top:8px; left:10px; right:10px; display:flex; justify-content:space-between; align-items:center; z-index:220; pointer-events:none; }
+.vn-top>* { pointer-events:auto; }
+.save-badge { background:rgba(0,184,148,.9); color:#fff; font-size:.72rem; padding:4px 8px; border-radius:6px; opacity:0; transition:.3s; }
+.vn-ui { position:fixed; bottom:8px; left:50%; transform:translateX(-50%); width:96%; max-width:1100px; background:rgba(15,17,26,.88); border:1px solid rgba(108,92,231,.5); border-radius:12px; padding:8px 12px; z-index:215; backdrop-filter:blur(8px); }
+.speaker { display:inline-block; background:var(--acc); padding:2px 8px; border-radius:5px; font-weight:700; margin-bottom:4px; font-size:.8rem; }
+.dialogue { font-size:.9rem; line-height:1.32; margin-bottom:6px; }
+.choices { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:5px; }
+.c-btn { background:rgba(45,50,77,.9); text-align:left; padding:5px 9px; border:1px solid #48507a; font-weight:400; font-size:.78rem; border-radius:6px; }
+.c-btn:hover { background:var(--acc); }
+.custom-act { display:flex; gap:6px; align-items:center; }
+.custom-act input { padding:5px 9px; font-size:.82rem; height:32px; border-radius:6px; flex:1; }
+.custom-act button { padding:0 12px; height:32px; font-size:.82rem; white-space:nowrap; }
+.loader { position:fixed; top:38%; left:50%; transform:translate(-50%,-50%); background:rgba(0,0,0,.85); padding:10px 20px; border-radius:10px; font-size:.88rem; z-index:250; display:none; border:1px solid var(--acc); text-align:center; }
+@media(orientation:landscape){
+  #vn-sprite { bottom:24vh; max-height:68vh; max-width:45vw; }
+  .vn-ui { bottom:6px; height:28vh; min-height:100px; max-height:140px; display:flex; gap:12px; padding:8px 12px; }
+  .vn-left { flex:1.3; overflow-y:auto; padding-right:6px; border-right:1px solid rgba(255,255,255,.15); }
+  .dialogue { font-size:.85rem; margin-bottom:0; }
+  .vn-right { flex:1; display:flex; flex-direction:column; justify-content:space-between; overflow-y:auto; }
+  .c-btn { padding:3px 7px; font-size:.74rem; width:100%; }
+  .custom-act input,.custom-act button { height:28px; font-size:.78rem; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" onclick="showScreen('catalog')">AI <span>Novel</span></div>
+  <div class="nav-btns">
+    <button class="sec" onclick="document.getElementById('imp').click()">📥 Загрузить</button>
+    <input type="file" id="imp" accept=".json" style="display:none" onchange="importNovel(event)">
+    <button onclick="showScreen('create')">+ Создать</button>
+  </div>
+</header>
+<div id="catalog" class="screen active">
+  <div class="tabs">
+    <button class="tab active" onclick="filterNovels('all',this)">Все</button>
+    <button class="tab" onclick="filterNovels('Аниме',this)">Аниме</button>
+    <button class="tab" onclick="filterNovels('Фантастика',this)">Фантастика</button>
+    <button class="tab" onclick="filterNovels('Фэнтези',this)">Фэнтези</button>
+    <button class="tab" onclick="filterNovels('Мистика',this)">Мистика</button>
+  </div>
+  <div id="grid" class="grid"></div>
+</div>
+<div id="create" class="screen">
+  <div class="form-box">
+    <h3 style="margin-bottom:12px">Создать РП-новеллу</h3>
+    <div class="fg"><label>Название</label><input type="text" id="c-title" placeholder="Академия Теней"></div>
+    <div class="fg"><label>Жанр</label><select id="c-genre"><option value="Аниме">Аниме</option><option value="Фантастика">Фантастика</option><option value="Фэнтези">Фэнтези</option><option value="Мистика">Мистика</option></select></div>
+    <div class="fg"><label>Стиль графики</label><select id="c-style"><option value="anime visual novel style, high quality">Аниме новелла</option><option value="dark fantasy digital art">Темное фэнтези</option><option value="cyberpunk neon digital art">Киберпанк</option><option value="pixel art 16-bit visual novel">Пиксель-арт</option></select></div>
+    <div class="fg"><label>Внешность спутника / персонажа</label><input type="text" id="c-char" placeholder="девушка-эльф с серебряными волосами"></div>
+    <div class="fg"><label>Краткое описание</label><input type="text" id="c-desc" placeholder="О чем история"></div>
+    <div class="fg"><label>Стартовая завязка сюжета</label><textarea id="c-prompt" placeholder="Место действия и первая сцена..."></textarea></div>
+    <div style="display:flex;gap:8px"><button onclick="createNovel()">✨ Создать</button><button class="sec" onclick="showScreen('catalog')">Отмена</button></div>
+  </div>
+</div>
+<div id="game-screen" class="screen">
+  <div class="vn-top">
+    <button class="sec" style="padding:5px 10px;font-size:.78rem" onclick="showScreen('catalog')">← В меню</button>
+    <div id="save-ind" class="save-badge">✓ Сохранено</div>
+    <div id="g-badge" style="background:rgba(0,0,0,.7);padding:4px 9px;border-radius:6px;font-size:.78rem"></div>
+  </div>
+  <img id="vn-bg" src=""><img id="vn-sprite" src="" style="display:none">
+  <div id="loader" class="loader">Нейросеть пишет сцену...</div>
+  <div class="vn-ui">
+    <div class="vn-left"><div id="speaker" class="speaker">Рассказчик</div><div id="dialogue" class="dialogue">Загрузка...</div></div>
+    <div class="vn-right"><div id="choices" class="choices"></div><div class="custom-act"><input type="text" id="c-act" placeholder="Свой РП-пост или действие..." onkeypress="if(event.key==='Enter')sendCustom()"><button onclick="sendCustom()">➔</button></div></div>
+  </div>
+  </div>
+  <script>
+const defaults = [
+  { id:'p1', title:'Неоновый Дождь 2099', genre:'Фантастика', style:'cyberpunk neon anime style', charDesc:'cyberpunk girl hacker with short blue hair, glowing visor', desc:'Вы — детектив в Нижнем Городе. Хакерша предлагает сделку.', prompt:'Дождливая ночь в киберпанк-городе. В лапшичную заходит девушка-хакер с синими волосами и кладет на стол чип.', cover:'https://pollinations.ai' },
+  { id:'p2', title:'Академия Драконов', genre:'Фэнтези', style:'anime visual novel fantasy magic school', charDesc:'anime red-haired noble girl in magic academy uniform', desc:'Первый день в закрытой магической академии аристократии.', prompt:'Зал магической академии. К герою подходит рыжеволосая студентка элитного факультета.', cover:'https://pollinations.ai' },
+  { id:'p3', title:'Поезд до Кисараги', genre:'Мистика', style:'anime visual novel eerie night train station', charDesc:'mysterious pale anime girl in dark school uniform with lantern', desc:'Вы вышли из ночной электрички на станции, которой нет на карте.', prompt:'Пустая туманная платформа ночью. Под фонарем стоит бледная девушка в темной форме.', cover:'https://pollinations.ai' }
+];
+let novels = JSON.parse(localStorage.getItem('vn_novels')) || defaults;
+let saves = JSON.parse(localStorage.getItem('vn_saves')) || {};
+let curFilter = 'all', activeNovel = null, hist = [];
+
+function saveAll() { localStorage.setItem('vn_novels', JSON.stringify(novels)); localStorage.setItem('vn_saves', JSON.stringify(saves)); }
+function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); if (id === 'catalog') render(); }
+function filterNovels(g, b) { curFilter = g; document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); b.classList.add('active'); render(); }
+function render() {
+  const grid = document.getElementById('grid'); grid.innerHTML = '';
+  (curFilter === 'all' ? novels : novels.filter(n => n.genre === curFilter)).forEach(n => {
+    const hs = Boolean(saves[n.id]); const c = document.createElement('div'); c.className = 'card';
+    c.innerHTML = `<img class="card-img" src="${n.cover}"><div class="card-body"><div class="card-genre">${n.genre}${hs?' • В процессе':''}</div><h3 class="card-title">${n.title}</h3><p class="card-desc">${n.desc}</p><div class="card-actions">${hs?`<button class="play cont" onclick="startGame('${n.id}')">▶ Продолжить</button><button class="sec" onclick="resetProg('${n.id}')">🔄</button>`:`<button class="play" onclick="startGame('${n.id}')">▶ Играть</button>`}<button class="sec" onclick="exportNovel('${n.id}')">📤</button>${!n.id.startsWith('p')?`<button class="del" onclick="delNovel('${n.id}')">✖</button>`:''}</div></div>`;
+    grid.appendChild(c);
+  });
+}
+function resetProg(id) { if (confirm('Сбросить прогресс?')) { delete saves[id]; saveAll(); render(); } }
+function delNovel(id) { if (confirm('Удалить новеллу?')) { novels = novels.filter(n => n.id !== id); delete saves[id]; saveAll(); render(); } }
+function createNovel() {
+  const title = document.getElementById('c-title').value.trim(), prompt = document.getElementById('c-prompt').value.trim();
+  if (!title || !prompt) return alert('Заполните название и завязку!');
+  const genre = document.getElementById('c-genre').value, style = document.getElementById('c-style').value;
+  const charDesc = document.getElementById('c-char').value.trim() || 'anime character';
+  const desc = document.getElementById('c-desc').value.trim() || prompt.slice(0, 80);
+  const cp = encodeURIComponent(`${title},${genre},${style},cover`);
+  novels.unshift({ id:'c'+Date.now(), title, genre, style, charDesc, desc, prompt, cover:`https://pollinations.ai{cp}?width=600&height=400&nologo=true&seed=${Math.floor(Math.random()*999)}` });
+  saveAll(); showScreen('catalog');
+}
+function exportNovel(id) {
+  const n = novels.find(x => x.id === id), a = document.createElement('a');
+  a.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ novel:n, saved:saves[id]||null }));
+  a.download = n.title + '.json'; document.body.appendChild(a); a.click(); a.remove();
+}
+function importNovel(e) {
+  const f = e.target.files[0]; if (!f) return; const r = new FileReader();
+  r.onload = ev => { try { const p = JSON.parse(ev.target.result), n = p.novel || p; if (n.title && n.prompt) { const nid = 'i'+Date.now(); n.id = nid; novels.unshift(n); if (p.saved) saves[nid] = p.saved; saveAll(); render(); alert('Загружено!'); } } catch { alert('Ошибка файла'); } };
+  r.readAsText(f);
+}
+function startGame(id) {
+  activeNovel = novels.find(n => n.id === id); document.getElementById('g-badge').innerText = activeNovel.title; showScreen('game-screen');
+  const s = saves[id];
+  if (s) {
+    hist = s.hist || []; document.getElementById('speaker').innerText = s.sp; document.getElementById('dialogue').innerText = s.txt; document.getElementById('vn-bg').src = s.bg || activeNovel.cover;
+    const sp = document.getElementById('vn-sprite'); if (s.spr) { sp.src = s.spr; sp.style.display = 'block'; } else sp.style.display = 'none';
+    renderChoices(s.ch || ['Продолжить']);
+  } else {
+    hist = []; document.getElementById('vn-bg').src = activeNovel.cover; document.getElementById('vn-sprite').style.display = 'none';
+    nextTurn('Начни новеллу. Завязка: ' + activeNovel.prompt);
+  }
+}
+function sendCustom() { const i = document.getElementById('c-act'), t = i.value.trim(); if (!t) return; i.value = ''; nextTurn('Пост игрока: ' + t); }
+function renderChoices(arr) { const b = document.getElementById('choices'); b.innerHTML = ''; arr.forEach(t => { const btn = document.createElement('button'); btn.className = 'c-btn'; btn.innerText = t; btn.onclick = () => nextTurn('Выбор: ' + t); b.appendChild(btn); }); }
+
+async function fetchAIWithRetry(sys, ctx, retries = 3) {
+  const models = ['openai', 'mistral', 'llama'];
+  for (let i = 0; i < retries; i++) {
+    try {
+      const res = await fetch('https://pollinations.ai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messages: [{ role:'system', content:sys }, { role:'user', content:ctx }],
+          model: models[i % models.length],
+          seed: Math.floor(Math.random() * 100000)
+        })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const raw = await res.text();
+      const match = raw.match(/\{[\s\S]*\}/);
+      if (match) return JSON.parse(match[0]);
+      return { speaker: 'Рассказчик', text: raw.trim(), bg_prompt: '', char_emotion: 'none', choices: ['Продолжить', 'Осмотреться вокруг'] };
+    } catch (err) {
+      if (i === retries - 1) throw err;
+      await new Promise(r => setTimeout(r, 2000));
+    }
+  }
+}
+
+async function nextTurn(act) {
+  const ld = document.getElementById('loader'); ld.style.display = 'block'; document.getElementById('choices').innerHTML = '';
+  hist.push(act);
+  const sys = `Ты сценарист визуальной новеллы на русском. Жанр:${activeNovel.genre}. Спутник:${activeNovel.charDesc}. Отвечай СТРОГО JSON:{"speaker":"Имя или Рассказчик","text":"Текст 2-4 предложения","bg_prompt":"фон на английском 5 слов без людей","char_emotion":"эмоция на английском (smiling, surprised, angry) или none","choices":["Вариант 1","Вариант 2","Вариант 3"]}`;
+  try {
+    const sc = await fetchAIWithRetry(sys, hist.slice(-8).join('\n'));
+    const spk = sc.speaker || 'Рассказчик', txt = sc.text || 'История продолжается...';
+    hist.push(`${spk}: ${txt}`);
+    document.getElementById('speaker').innerText = spk; document.getElementById('dialogue').innerText = txt;
+    let bgUrl = document.getElementById('vn-bg').src;
+    if (sc.bg_prompt && sc.bg_prompt.length > 2) {
+      bgUrl = `https://pollinations.ai{encodeURIComponent(sc.bg_prompt+','+activeNovel.style+',no characters')}?width=1280&height=720&nologo=true&seed=${Math.floor(Math.random()*9999)}`;
+      document.getElementById('vn-bg').src = bgUrl;
+    }
+    const spEl = document.getElementById('vn-sprite'); let sprUrl = null;
+    if (sc.char_emotion && sc.char_emotion.toLowerCase() !== 'none') {
+      sprUrl = `https://pollinations.ai{encodeURIComponent('portrait of '+activeNovel.charDesc+','+sc.char_emotion+','+activeNovel.style)}?width=512&height=768&nologo=true&seed=${Math.floor(Math.random()*9999)}`;
+      spEl.src = sprUrl; spEl.style.display = 'block';
+    } else spEl.style.display = 'none';
+    const ch = (Array.isArray(sc.choices) && sc.choices.length) ? sc.choices : ['Продолжить'];
+    renderChoices(ch);
+    saves[activeNovel.id] = { hist, sp:spk, txt, bg:bgUrl, spr:sprUrl, ch }; saveAll();
+    const ind = document.getElementById('save-ind'); ind.style.opacity = '1'; setTimeout(() => ind.style.opacity = '0', 1500);
+  } catch (e) {
+    hist.pop();
+    document.getElementById('dialogue').innerText = 'Сервер временно недоступен. Нажмите кнопку ниже, чтобы повторить ход.';
+    document.getElementById('choices').innerHTML = `<button class="c-btn" onclick="nextTurn('${act.replace(/'/g,'')}')">🔄 Повторить ход</button>`;
+  } finally { ld.style.display = 'none'; }
+}
+render();
+</script>
+</body>
+</html>
