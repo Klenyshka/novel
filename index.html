@@ -347,7 +347,7 @@ function getCharacterSprite(speakerName, aiCharDesc, emotion) {
   return `https://pollinations.ai{encodeURIComponent('portrait of '+appearance+', '+emotion+', '+activeNovel.style)}?width=512&height=768&nologo=true&seed=${Math.floor(Math.random()*9999)}`;
 }
 
-async function generateText(promptText) {
+async function generateText(promptText) { const res = await fetch('https://workers.dev', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: promptText }) }); if (!res.ok) throw new Error('HTTP ' + res.status); const data = await res.json(); const raw = data.reply || ''; const match = raw.match(/\{[\s\S]*\}/); if (match) return JSON.parse(match); return { speaker: 'Рассказчик', text: raw.trim(), bg_prompt: '', char_appearance: '', char_emotion: 'none', choices: ['Продолжить', 'Вмешаться'] }; }
   if (window.puter && puter.ai) {
     const resp = await puter.ai.chat(promptText);
     const raw = typeof resp === 'string' ? resp : (resp.message?.content || String(resp));
